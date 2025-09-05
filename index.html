@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Mưa Lời Khen - Trời Sao</title>
+  
+  <!-- Font đẹp -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      background: black;
+      font-family: "Segoe UI", sans-serif;
+      touch-action: manipulation;
+      perspective: 1000px;
+    }
+
+    canvas#stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: black;
+    }
+
+    #container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.1s linear;
+      z-index: 2;
+    }
+
+    .praise, .heart {
+      position: absolute;
+      white-space: nowrap;
+      animation: fall linear forwards;
+      user-select: none;
+      pointer-events: none;
+      font-family: 'Dancing Script', cursive;
+      color: #ff0040;
+      text-shadow: 0 0 5px #ff0040, 0 0 10px #ff0040, 0 0 20px #ff0040;
+    }
+
+    .special-message {
+      position: absolute;
+      white-space: nowrap;
+      animation: fall linear forwards;
+      user-select: none;
+      pointer-events: none;
+      font-family: 'Dancing Script', cursive;
+      font-size: 32px;
+      color: #00ff88;
+      text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88, 0 0 40px #00ff88;
+      z-index: 99;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-60px); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(110vh); opacity: 0; }
+    }
+
+    .falling-image {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      animation: fallImage linear forwards;
+    }
+
+    @keyframes fallImage {
+      0% { transform: translateY(-60px) rotateZ(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(110vh) rotateZ(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Trời sao -->
+  <canvas id="stars"></canvas>
+
+  <!-- Mưa lời khen, tim, ảnh -->
+  <div id="container"></div>
+
+  <script>
+    // Trời sao
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    const stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.5,
+        speed: Math.random() * 0.5 + 0.2,
+      });
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "white";
+      stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+        star.y += star.speed;
+        if (star.y > canvas.height) {
+          star.y = 0;
+          star.x = Math.random() * canvas.width;
+        }
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    drawStars();
+
+    // Mưa lời khen & tim & ảnh
+      const compliments = [
+        "Ngọc Anh cute quá trời!",
+        "Chị Ngọc Anh xinh đẹp ghê luôn!",
+        "Nụ cười của Ngọc Anh dễ thương lắm 🌸",
+        "Hôm nay chị thế nào rồi?",
+        "Cười lên nha Ngọc Anh ơi!",
+        "Thương chị Ngọc Anh 🥰",
+        "Ngọc Anh là công chúa nhỏ!",
+        "Mãi bên cạnh Ngọc Anh 💗",
+        "Tự hào về chị lắm luôn!",
+        "Cái này Đông làm tặng chị nè hihi!",
+        "Đông mún ăn kẹo...!",
+        "Ngọc Anh ơi bên đó có nóng không?",
+        "Chị ơi ăn kẹo không, Đông mang qua nè haha",
+];
+
+    const hearts = ["❤️", "💖", "💘", "💝", "💕"];
+    const container = document.getElementById("container");
+    const MAX_ELEMENTS = 120;
+
+    function createPraise() {
+      if (container.children.length >= MAX_ELEMENTS) return;
+
+      const praise = document.createElement("div");
+      praise.className = "praise";
+      praise.textContent = compliments[Math.floor(Math.random() * compliments.length)];
+
+      const columns = 12;
+      const colWidth = window.innerWidth / columns;
+      const colIndex = Math.floor(Math.random() * columns);
+      const offset = Math.random() * (colWidth - 40);
+      praise.style.left = (colIndex * colWidth + offset) + "px";
+
+      const fontSize = 16 + Math.random() * 20;
+      praise.style.fontSize = fontSize + "px";
+
+      const duration = 6 + Math.random() * 3;
+      praise.style.animationDuration = duration + "s";
+
+      container.appendChild(praise);
+      setTimeout(() => praise.remove(), duration * 1000);
+    }
+
+    function createHeart() {
+      if (container.children.length >= MAX_ELEMENTS) return;
+
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+      const columns = 12;
+      const colWidth = window.innerWidth / columns;
+      const colIndex = Math.floor(Math.random() * columns);
+      const offset = Math.random() * (colWidth - 30);
+      heart.style.left = (colIndex * colWidth + offset) + "px";
+
+      const size = 14 + Math.random() * 16;
+      heart.style.fontSize = size + "px";
+
+      const duration = 6 + Math.random() * 3;
+      heart.style.animationDuration = duration + "s";
+
+      container.appendChild(heart);
+      setTimeout(() => heart.remove(), duration * 1000);
+    }
+
+    function createFallingImage() {
+      if (container.children.length >= MAX_ELEMENTS) return;
+
+      const img = document.createElement("img");
+      img.src = images[Math.floor(Math.random() * images.length)];
+      img.className = "falling-image";
+
+      const columns = 12;
+      const colWidth = window.innerWidth / columns;
+      const colIndex = Math.floor(Math.random() * columns);
+      const offset = Math.random() * (colWidth - 80);
+      img.style.left = colIndex * colWidth + offset + "px";
+
+      // Kích thước cố định 60x100
+      img.style.width = "60px";
+      img.style.height = "100px";
+
+      const duration = 6 + Math.random() * 3;
+      img.style.animationDuration = `${duration}s`;
+
+      container.appendChild(img);
+      setTimeout(() => img.remove(), duration * 1000);
+    }
+
+    function createSpecialMessage() {
+      const msg = document.createElement("div");
+      msg.className = "special-message";
+      msg.textContent = "Đông quý Giang lắm đó💚";
+
+      const middle = window.innerWidth / 2;
+      const spread = window.innerWidth / 4;
+      msg.style.left = (middle - spread / 2 + Math.random() * spread) + "px";
+
+      msg.style.animationDuration = "8s";
+      container.appendChild(msg);
+
+      setTimeout(() => msg.remove(), 8000);
+    }
+
+    setInterval(() => {
+      for (let i = 0; i < 4; i++) createPraise();
+    }, 800);
+
+    setInterval(() => {
+      for (let i = 0; i < 2; i++) createHeart();
+    }, 800);
+
+    setInterval(() => {
+      createFallingImage();
+    }, 1200);
+
+    document.addEventListener("touchstart", () => {
+      for (let i = 0; i < 5; i++) createPraise();
+      createHeart();
+      createFallingImage();
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const rotateY = (e.clientX - centerX) * 0.05;
+      const rotateX = -(e.clientY - centerY) * 0.05;
+      container.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    window.addEventListener("deviceorientation", (event) => {
+      const x = event.beta;
+      const y = event.gamma;
+      if (x !== null && y !== null) {
+        const rotateX = x - 50;
+        const rotateY = y;
+        container.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      }
+    });
+
+    const randomTime = Math.floor(Math.random() * 20000) + 20000;
+    setTimeout(() => {
+      createSpecialMessage();
+    }, randomTime);
+  </script>
+</body>
+</html>
